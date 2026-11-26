@@ -1,13 +1,19 @@
-node_modules/
+# Dependencies
+**/node_modules/
 
-.env
-.env.*
-!.env.example
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
 
-dist/
-build/
-coverage/
+# Build outputs
+**/dist/
+**/build/
+**/coverage/
 
+# Logs
 *.log
+
+# Operating system files
 .DS_Store
 Thumbs.db
