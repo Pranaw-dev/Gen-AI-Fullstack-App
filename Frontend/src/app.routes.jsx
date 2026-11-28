@@ -1,6 +1,6 @@
 import {createBrowserRouter, Navigate} from "react-router";
-import Login from "./features/auth/pages/Login.jsx";
-import Register from "./features/auth/pages/Register.jsx";
+import Login from "./features/auth/pages/login.jsx";
+import Register from "./features/auth/pages/register.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -8,12 +8,17 @@ export const router = createBrowserRouter([
     element: <Navigate to="/login" replace />
   },
   {
-    path: "/Login",
+    path: "/login",
     element: <Login/>
   },
   {
-    path:"/Register",
+    path:"/register",
     element: <Register/>
+  },
+    {
+    // Optional: Add a catch-all route for debugging
+    path: "*",
+    element: <div>404 - Page Not Found</div>
   }
 
-])
+]);
