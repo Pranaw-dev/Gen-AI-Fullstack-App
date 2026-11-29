@@ -1,9 +1,10 @@
 // Hook Layer
 // this is the hook layer, it's use is to manage State layer and Api layer.
 
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { AuthContext }  from "../auth.context";
-import { login, register, logout } from "../services/auth.api";
+import { login, register, logout, getMe } from "../services/auth.api";
+
 
 
 export const useAuth= ()=> {
@@ -19,7 +20,7 @@ const handleLogin = async({email, password})=> {
       const data = await login({email, password}) // calling api
       setUser(data.user) // manages user state
     } catch (err) {
-      
+
     }finally{
       setLoading(false)
     }
@@ -48,6 +49,17 @@ const handleLogin = async({email, password})=> {
       setLoading(false)
     }
   }
+
+    useEffect(()=> {
+    const getAndSetUser = async() => {
+      const data = await getMe() // works on tokens
+      setUser(data.user)
+      setLoading(false)
+    }
+
+    getAndSetUser() // function calling
+
+  },[])
 
   return{ user, loading, handleRegister, handleLogin, handleLogout}
 }
