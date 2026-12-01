@@ -14,7 +14,7 @@ export const useAuth= ()=> {
 
 //  these are made to show the loading screen while the information is being fetched, tho its ui will have the loading animation
 
-const handleLogin = async({email, password})=> {
+  const handleLogin = async({email, password})=> {
     setLoading(true)  // manages loading state
     try {
       const data = await login({email, password}) // calling api
@@ -50,16 +50,45 @@ const handleLogin = async({email, password})=> {
     }
   }
 
-    useEffect(()=> {
-    const getAndSetUser = async() => {
-      const data = await getMe() // works on tokens
-      setUser(data.user)
-      setLoading(false)
-    }
+useEffect(() => {
 
-    getAndSetUser() // function calling
+    let isMounted = true;
 
-  },[])
+    const getAndSetUser = async () => {
+
+        try {
+            const data = await getMe();
+
+            if (isMounted) {
+                setUser(data?.user ?? null);
+            }
+
+        } catch (err) {
+
+            if (isMounted) {
+                setUser(null);
+
+                if (err.response?.status !== 401) {
+                    console.error("Authentication check failed:", err);
+                }
+            }
+
+        } finally {
+
+            if (isMounted) {
+                setLoading(false);
+            }
+
+        }
+    };
+
+    getAndSetUser();
+
+    return () => {
+        isMounted = false;
+    };
+
+}, [setUser, setLoading]);
 
   return{ user, loading, handleRegister, handleLogin, handleLogout}
 }

@@ -123,17 +123,20 @@ async function logoutUserController(req, res){
  * @description get the current logged in user details.
  * @access private
  */
-async function getMeController(req,res){
-  const user = await userModel.findById(req.user.id)
+async function getMeController(req, res) {
 
-  res.status(200).json({
-    message : "User details fetched successfully",
-    user:{
-      id : user._id,
-      username : user.username,
-      email : user.email
-    }
-  })
+    res.set("Cache-Control", "no-store"); // This prevents browsers from storing the authenticated user response.
+
+    const user = await userModel.findById(req.user.id);
+
+    res.status(200).json({
+        message: "User details fetched successfully",
+        user: {
+            id: user._id,
+            username: user.username,
+            email: user.email
+        }
+    });
 }
 
 module.exports = {
