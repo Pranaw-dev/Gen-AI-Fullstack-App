@@ -1,94 +1,102 @@
 // Hook Layer
-// this is the hook layer, it's use is to manage State layer and Api layer.
 
-import { useContext, useEffect } from "react";
-import { AuthContext }  from "../auth.context";
-import { login, register, logout, getMe } from "../services/auth.api";
+import { useContext } from "react";
+import { AuthContext } from "../auth.context";
+import { login, register, logout } from "../services/auth.api";
 
+export const useAuth = () => {
 
+    const context = useContext(AuthContext);
 
-export const useAuth= ()=> {
-
-  const context = useContext(AuthContext)
-  const {user, setUser, loading, setLoading} = context
-
-//  these are made to show the loading screen while the information is being fetched, tho its ui will have the loading animation
-
-  const handleLogin = async({email, password})=> {
-    setLoading(true)  // manages loading state
-    try {
-      const data = await login({email, password}) // calling api
-      setUser(data.user) // manages user state
-    } catch (err) {
-
-    }finally{
-      setLoading(false)
+    if (!context) {
+        throw new Error("useAuth must be used inside AuthProvider");
     }
-  }
 
-  const handleRegister = async({username, email, password})=> {
-    setLoading(true)
-    try {
-      const data = await register({username, email, password})
-      setUser(data.user)
-    } catch (err) {
+    const { user, setUser, loading, setLoading } = context;
 
-    }finally{
-      setLoading(false)
-    }
-  }
+    // Login
+    const handleLogin = async ({ email, password }) => {
 
-  const handleLogout = async()=> {
-    setLoading(true)
-    try {
-      const data = await logout()
-      setUser(null)
-    } catch (err) {
-
-    }finally{
-      setLoading(false)
-    }
-  }
-
-useEffect(() => {
-
-    let isMounted = true;
-
-    const getAndSetUser = async () => {
+        setLoading(true);
 
         try {
-            const data = await getMe();
+            const data = await login({ email, password });
 
-            if (isMounted) {
-                setUser(data?.user ?? null);
+            if (!data?.user) {
+                throw new Error("Login response did not contain user data");
             }
+
+            setUser(data.user);
+
+            return true;
 
         } catch (err) {
 
-            if (isMounted) {
-                setUser(null);
+            setUser(null);
+            console.error("Login failed:", err);
 
-                if (err.response?.status !== 401) {
-                    console.error("Authentication check failed:", err);
-                }
-            }
+            return false;
 
         } finally {
-
-            if (isMounted) {
-                setLoading(false);
-            }
-
+            setLoading(false);
         }
     };
 
-    getAndSetUser();
+    // Register
+    const handleRegister = async ({ username, email, password }) => {
 
-    return () => {
-        isMounted = false;
+        setLoading(true);
+
+        try {
+            const data = await register({ username, email, password });
+
+            if (!data?.user) {
+                throw new Error("Registration response did not contain user data");
+            }
+
+            setUser(data.user);
+
+            return true;
+
+        } catch (err) {
+
+            console.error("Registration failed:", err);
+
+            return false;
+
+        } finally {
+            setLoading(false);
+        }
     };
 
-}, [setUser, setLoading]);
+    // Logout
+    const handleLogout = async () => {
 
-  return{ user, loading, handleRegister, handleLogin, handleLogout}
-}
+        setLoading(true);
+
+        try {
+            await logout();
+
+            setUser(null);
+
+            return true;
+
+        } catch (err) {
+
+            console.error("Logout failed:", err);
+
+            return false;
+
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return {
+        user,
+        loading,
+        handleRegister,
+        handleLogin,
+        handleLogout
+    };
+};

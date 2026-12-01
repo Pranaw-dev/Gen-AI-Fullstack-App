@@ -3,6 +3,13 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
 
+const cookieOptions = {
+    httpOnly: true,
+    secure: false, // Local development: HTTP
+    sameSite: "lax",
+    path: "/"
+};
+
 /**
  * @name registerUserController
  * @description Register a new user, expects username, email and password in the request body
@@ -45,7 +52,7 @@ async function registerUserController (req, res){
     {expiresIn: "1d"}
   )
 
-  res.cookie("token", token)
+  res.cookie("token", token, cookieOptions)
 
   res.status(201).json({
     message: "User Registered Successfully",
@@ -88,7 +95,8 @@ async function loginUserController(req, res){
     {expiresIn: "1d"}
   )
 
-  res.cookie("token", token)
+  res.cookie("token", token, cookieOptions)
+  
   res.status(200).json({
     message: "User Logged In successfully.",
     user: {
@@ -102,20 +110,31 @@ async function loginUserController(req, res){
 
 /**
  * @name logoutUserController
- * @description clear token from user cookie and add the token in blacklist
+ * @description Clear token from user cookie and add the token in blacklist
  * @access public
  */
-async function logoutUserController(req, res){
-  const token = req.cookies.token
+async function logoutUserController(req, res) {
+    try {
+        const token = req.cookies.token;
 
-  if(token){
-    await tokenBlacklistModel.create({token})
-  }
-  res.clearCookie("token")
+        if (token) {
+            await tokenBlacklistModel.create({ token });
+        }
 
-  res.status(200).json({
-    message : "User logged out successfully"
-  })
+        // Clear the cookie using the same options used when setting it
+        res.clearCookie("token", cookieOptions);
+
+        return res.status(200).json({
+            message: "User logged out successfully"
+        });
+
+    } catch (err) {
+        console.error("Logout error:", err);
+
+        return res.status(500).json({
+            message: "Something went wrong during logout"
+        });
+    }
 }
 
 /**

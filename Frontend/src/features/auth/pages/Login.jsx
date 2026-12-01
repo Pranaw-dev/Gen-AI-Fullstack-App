@@ -16,11 +16,15 @@ const Login = () => {
 
   // const navigate = useNavigate()
 
-  const handleSubmit = async (e)=> {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    handleLogin({email, password})
-    navigate("/")
-  }
+
+    const success = await handleLogin({ email, password })
+
+    if (success) {
+        navigate("/", { replace: true })
+    }
+}
 
   if(loading){
     return(
