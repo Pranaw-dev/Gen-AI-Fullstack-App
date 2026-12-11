@@ -2,13 +2,26 @@ require("dotenv").config();
 
 const app = require("./src/app");
 const connectToDB = require("./src/config/database");
-// const invokeGeminiAi = require("./src/services/ai.service")
-const { resume, selfDescription, jobDescription} = require("./src/services/temp")
-const generateInterviewReport = require("./src/services/ai.service")
+
+/*
+ * NOTE:
+ * Earlier, Gemini report generation was tested directly
+ * from server.js using temporary sample data.
+ *
+ * The standalone testing logic has been moved to:
+ * src/services/test-ai.js
+ *
+ * This separation keeps server.js responsible for
+ * database connection and Express server startup.
+ *
+ * In the actual application, AI report generation
+ * will be triggered through an API route and handled
+ * by the corresponding AI controller.
+ */
 
 const PORT = process.env.PORT || 3000;
 
-generateInterviewReport({ resume, selfDescription, jobDescription })
+
 
 async function startServer() {
     try {

@@ -9,6 +9,8 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 });
 
+
+
 // for AI
 const interviewReportSchema = z.object({
 
@@ -118,6 +120,7 @@ Job Description: ${jobDescription}
       responseJsonSchema: jsonSchema // json format will be based on format provided in interviewReportSchema
     }
   })
+
 
 const responseText = response.text;
 
